@@ -1,41 +1,198 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Kennedy · Simulador narrado</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Geist:wght@300;400;500;600&family=Barlow+Condensed:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-HnKJrdQV.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DjHrbVzL.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador Kennedy · pitch narrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root { --lima: #c7ff27; --marfil: #f5f3eb; --rojo: #ff4b3e; --f: 'Geist', system-ui, sans-serif; --m: 'Geist Mono', ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07090b; color: var(--marfil); overflow: hidden; font-family: var(--f); }
+#sim { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+/* capa de pitch encima de la interfaz real */
+#pitch { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.mega-w { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: radial-gradient(ellipse at center, rgba(5,6,8,.72), rgba(5,6,8,.35) 60%, transparent); opacity: 0; }
+.mega { font: 900 clamp(110px, 19vw, 380px)/.84 var(--f); letter-spacing: -.07em; text-shadow: 0 0 80px rgba(199,255,39,.25); }
+.mega em { font-style: normal; color: var(--lima); }
+.mega.rojo { color: var(--rojo); text-shadow: 0 0 90px rgba(255,60,40,.5); }
+.mega.med { font-size: clamp(72px, 11vw, 220px); }
+.mega-l { margin-top: 2.2vh; font: 700 clamp(13px, 1.45vw, 26px) var(--m); letter-spacing: .22em; text-transform: uppercase; }
+.mega-l b { color: var(--lima); }
+.corte { position: absolute; inset: 0; background: var(--marfil); mix-blend-mode: overlay; opacity: 0; }
+#sub { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 6; width: min(980px, calc(100vw - 32px)); padding: 12px 20px 15px; border-radius: 14px; background: rgba(8,10,13,.82); backdrop-filter: blur(10px); font: 500 clamp(15px, 1.35vw, 21px)/1.4 var(--f); text-align: center; display: none; overflow: hidden; }
+#sub b { display: block; font: 700 11px/1.2 var(--m); letter-spacing: .14em; text-transform: uppercase; color: var(--lima); margin-bottom: 6px; }
+#sub i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--lima); }
+#inicio { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 22px; text-align: center; background: radial-gradient(ellipse at center, rgba(7,9,11,.86), #07090b); }
+#inicio h1 { margin: 0; font: 900 clamp(48px, 8vw, 140px)/.9 var(--f); letter-spacing: -.06em; }
+#inicio h1 em { font-style: normal; color: var(--lima); }
+#inicio p { margin: 0; font: 500 13px var(--m); letter-spacing: .16em; text-transform: uppercase; color: #b9bcb3; }
+#ir { justify-self: center; padding: 14px 30px; border-radius: 999px; border: 0; background: var(--lima); color: #07090b; font: 800 17px var(--f); cursor: pointer; }
+#ir:disabled { background: #3a3d38; color: #8c8f87; cursor: wait; }
+@media (max-width: 640px) { .mega { font-size: clamp(64px, 24vw, 150px); } .mega.med { font-size: clamp(42px, 14vw, 90px); } }
+</style>
 </head>
 <body>
-  <canvas id="mundo"></canvas>
-  <div id="paginas"></div>
-  <div id="grano"></div>
-  <div id="escena">
-    <div id="capa-fondo"></div>
-    <div id="capa"></div>
-    <div id="etiquetas"></div>
-  </div>
-  <div id="edicion"></div>
-  <div id="trans"></div>
-  <div id="hud">
-    <div class="hud-marca">urbia<i></i></div>
-    <div id="hud-sec"><b></b><span></span></div>
-    <div id="hud-der"><span id="foto-estado"></span><span id="hud-modo"></span><span id="hud-n"></span></div>
-    <div id="hud-prog"><i></i></div>
-    <div id="conv"><div class="k">Convenciones</div><ul></ul></div>
-    <div id="carto"><canvas id="mini" width="170" height="170"></canvas><div class="carto-der"><div id="norte"><svg viewBox="0 0 40 40"><path d="M20 3 L28 30 L20 24 L12 30 Z" fill="#C7FF27"/><path d="M20 24 L28 30 L20 3 Z" fill="#5c6b20"/></svg><span>N</span></div><div id="escala"><div class="barra"><i></i><i></i><i></i><i></i></div><div class="et3"><span>0</span><span class="mitad"></span><span class="fin"></span></div></div><div id="razon"></div><div id="zoomnivel"></div></div></div>
-    <div id="zoomaviso"></div>
-    <div id="atrib">Fotogrametría: Google</div>
-    <i class="esq e1"></i><i class="esq e2"></i><i class="esq e3"></i><i class="esq e4"></i>
-  </div>
-  <div id="subtitulo"></div>
-  <div id="inicio">
-    <p class="mono">Video narrado del simulador · Pantalla completa: F · Pausa: espacio o clic · Frase siguiente/anterior: → / ←</p>
-    <button id="empezar">Comenzar</button>
-  </div>
+<iframe id="sim" src="../simulador-kennedy-guion/?medio=1" allow="autoplay; fullscreen" title="Simulador Kennedy"></iframe>
+<div id="pitch"></div>
+<div id="sub" aria-live="polite"></div>
+<div id="inicio">
+  <h1>Simulador <em>Kennedy</em></h1>
+  <p>Pitch narrado · la interfaz real del simulador · F pantalla completa · espacio pausa · ← → frase</p>
+  <button id="ir" disabled>Cargando el simulador…</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const BLOQUES = [
+  { t: 0, sim: 13, f: [
+    'El simulador evalúa las consecuencias del modelo urbano-arquitectónico a partir de los tres macromodelos que orientaron la propuesta.',
+    'El principal es el ecocéntrico, que analiza las poblaciones de especies, sus interacciones, la conectividad ecológica y el índice de biodiversidad de Shannon.',
+    'El segundo es la circularidad de recursos, que evalúa la generación, acumulación y aprovechamiento de residuos orgánicos.',
+    'Y el tercero es el comercio ecológico, que analiza la producción local, el abastecimiento y la capacidad de los mercados.',
+    'Mediante sus gráficas se comparan seis escenarios con y sin propuesta durante quince años.'] },
+  { t: 42.56, par: 1, f: [
+    'Simulación 1. Crecimiento poblacional y abastecimiento.',
+    'En la primera simulación se evalúa qué pasaría si aumenta la población de Kennedy y, por ende, la demanda de alimentos.',
+    'Se parte de datos de población, consumo por habitante, alimentos que ingresan a Corabastos y capacidad de sus bodegas.',
+    'Al aumentar la población, aumentan los camiones, los residuos y los déficits alimentarios.',
+    'Los Game Over ocurren cuando se saturan las capacidades de almacenamiento o no se logra cubrir la demanda alimentaria.',
+    'Sin propuesta, el simulador alcanza un Game Over en el sexto año por exceso de residuos.',
+    'Con propuesta, aparecen huertas hidropónicas en edificios y parques. Los mercados barriales se distribuyen según la producción cercana y la población de cada sector.',
+    'Cada mercado tiene un límite de almacenamiento e incorpora centros de compostaje, que tratan los residuos y recuperan nutrientes para las huertas. También se reduce un 50 % la capacidad de las bodegas de Corabastos, destinando a la ampliación del humedal.',
+    'Con propuesta no se alcanza ningún Game Over durante los quince años. La red logra abastecer la demanda alimentaria, disminuye la dependencia de Corabastos y evita la saturación de residuos.',
+    'Así, la propuesta responde al comercio ecológico y la circularidad de recursos.'] },
+  { t: 120.09, par: 2, f: [
+    'Simulación 2. Cierre vial y abastecimiento.',
+    'En la segunda simulación se presenta el escenario de qué pasaría si se cierra la avenida de Las Américas.',
+    'Sin propuesta, los vehículos se desvían y la cobertura alimentaria del sector más afectado llega al 68,6 %. Se alcanza un Game Over en el año catorce por deterioro de los humedales, al perder más del 30 % de su capacidad funcional.',
+    'Con propuesta, los mercados barriales, las huertas y las conexiones peatonales reducen la dependencia de esta vía.',
+    'No se alcanza ningún Game Over y el abastecimiento del sector más afectado se mantiene en el 96,1 %.',
+    'Así se evalúa la respuesta del comercio ecológico y las conexiones urbanas.'] },
+  { t: 160.38, par: 3, f: [
+    'Simulación 3. Aumento de residuos orgánicos.',
+    'En la tercera simulación se evalúa qué pasaría si aumenta la generación de residuos orgánicos.',
+    'Sin propuesta, aumenta la presión sobre los humedales y se alcanza un Game Over en el año catorce por pérdida de su capacidad funcional.',
+    'Con propuesta, las Estaciones Circulares y centros de compostaje permiten recibir y tratar los residuos cerca de donde se generan.',
+    'No se alcanza ningún Game Over y las estaciones llegan solamente al 22 % de saturación, por debajo del límite del 100 %.',
+    'Esto muestra cómo las infraestructuras distribuidas permiten responder al macromodelo de circularidad de recursos.'] },
+  { t: 199.67, par: 4, f: [
+    'Simulación 4. Migración de aves y biodiversidad.',
+    'En la cuarta simulación se evalúa qué pasaría si aumenta masivamente la llegada de aves migratorias a los humedales de Kennedy.',
+    'Sin propuesta, las aves deben atravesar la avenida que divide los hábitats para desplazarse entre sus zonas de alimentación y descanso. Esto aumenta los atropellamientos y afecta su bienestar.',
+    'Se establece un Game Over cuando más del 20 % de los intentos de cruce termina en atropellamiento. Para este escenario se plantea un colapso en el sexto año al superar ese límite.',
+    'Con propuesta, un puente elevado de fauna conecta los dos lados del humedal, permitiendo que los animales crucen sin exponerse a los vehículos.',
+    'Además, los corredores vegetales conducen hacia el puente, mientras los árboles y refugios ofrecen espacios de alimentación y descanso.',
+    'Así se evalúa cómo estas intervenciones pueden reducir los atropellamientos y conservar las especies, respondiendo al macromodelo ecocéntrico.'] },
+  { t: 256.56, par: 5, f: [
+    'Simulación 5. Presión inmobiliaria y transformación del suelo.',
+    'En la quinta simulación se evalúa qué pasaría si aumentan los precios del suelo y la presión inmobiliaria en Kennedy.',
+    'Sin propuesta, la valorización puede desplazar habitantes y transformar espacios verdes en nuevas construcciones, reduciendo la biodiversidad y fragmentando los hábitats.',
+    'Se plantean Game Over cuando el desplazamiento de hogares supera el límite establecido, se pierde más del 20 % del suelo ecológico o disminuye demasiado la conectividad de las áreas verdes.',
+    'Con propuesta, Bavaria Común reutiliza edificios industriales para incorporar equipamientos y servicios cercanos. También se protegen espacios productivos y se crean corredores vegetales que conectan los hábitats.',
+    'La simulación compara los precios del suelo, el desplazamiento, la biodiversidad y la conectividad ecológica.',
+    'Sin embargo, con propuesta se alcanza un Game Over en el año quince, cuando el tráfico llega al 130,1 %, superando el límite del 130 %.',
+    'Esto muestra que todavía es necesario controlar el crecimiento del tráfico.'] },
+  { t: 326.11, par: 6, f: [
+    'Simulación 6. Participación comunitaria y gobernanza policéntrica.',
+    'Finalmente, se evalúa qué pasaría si se implementa una red de huertas comunitarias cuyo funcionamiento depende de la participación y coordinación de los habitantes.',
+    'Sin propuesta, las decisiones centralizadas dificultan la organización entre barrios y pueden dejar necesidades sin atender.',
+    'Se plantean Game Over cuando la participación cae por debajo del mínimo establecido, una necesidad urgente permanece desatendida más de cuatro semanas o las huertas dejan de funcionar por falta de mantenimiento.',
+    'Con propuesta, las juntas de acción comunal forman una federación policéntrica, donde los habitantes participan en las decisiones y los representantes rotan periódicamente.',
+    'Los espacios comunitarios de Bavaria Común permiten coordinar las huertas, organizar su mantenimiento y distribuir los recursos según las necesidades de cada barrio.',
+    'Se comparan la participación, las necesidades atendidas y la continuidad de las huertas para comprobar si la federación permite mantener estas iniciativas.',
+    'Con propuesta no se alcanza ningún Game Over durante los quince años.',
+    'Así se evalúa cómo la participación comunitaria puede sostener las intervenciones de los tres macromodelos.'] },
+  { t: 396.69, sim: 14, f: [
+    'Conclusión. Hallazgos y sostenibilidad.',
+    'Los resultados muestran que los mercados y centros de compostaje permiten mantener el abastecimiento y gestionar los residuos, respondiendo al comercio ecológico y la circularidad de recursos.',
+    'Desde el ecocentrismo, el puente de fauna y los corredores vegetales buscan conservar los hábitats y sus especies.',
+    'Sin embargo, la quinta simulación muestra que todavía existen límites frente al crecimiento del tráfico.',
+    'El principal hallazgo es que la arquitectura puede modificar las dinámicas del territorio, pero necesita funcionar como una red que conecte el abastecimiento, los residuos, las comunidades y los ecosistemas.'] }
+];
+const FIN = 487.95;
+/* pitch: qué aparece gigante en cada frase (busca la cifra en el texto) */
+const PITCH = [
+  [/^Simulación (\d)\. ([^.]+)/, (m) => ['<em>0' + m[1] + '</em>', m[2], 'med']],
+  [/^Conclusión/, () => ['Hallaz<em>gos</em>', 'conclusión · sostenibilidad', 'med']],
+  [/Game Over en el sexto año/, () => ['GAME OVER', '<b>sin propuesta · año 6</b> · exceso de residuos', 'rojo med']],
+  [/colapso en el sexto año/, () => ['GAME OVER', '<b>sin propuesta · año 6</b> · atropellamientos', 'rojo med']],
+  [/68,6 %/, () => ['68,6<em>%</em>', 'cobertura del sector más afectado · <b>sin propuesta · Game Over año 14</b>', 'rojo']],
+  [/Game Over en el año catorce por pérdida/, () => ['GAME OVER', '<b>sin propuesta · año 14</b> · humedales', 'rojo med']],
+  [/96,1 %/, () => ['96,1<em>%</em>', 'abastecimiento · <b>con propuesta · sin Game Over</b>']],
+  [/22 % de saturación/, () => ['22<em>%</em>', 'saturación de las estaciones · <b>sin Game Over</b>']],
+  [/50 % la capacidad/, () => ['−50<em>%</em>', 'bodegas de Corabastos → <b>ampliación del humedal</b>']],
+  [/130,1 %/, () => ['130,1<em>%</em>', 'tráfico · límite 130 % · <b>Game Over año 15</b>', 'rojo']],
+  [/no se alcanza ningún Game Over durante los quince años/i, () => ['0 <em>Game Over</em>', 'con propuesta · <b>15 años</b>', 'med']],
+  [/^Mediante sus gráficas/, () => ['6 <em>×</em> 15', 'escenarios con y sin propuesta · <b>quince años</b>']],
+  [/^El principal es el ecocéntrico/, () => ['Eco<em>céntrico</em>', 'macromodelo principal · índice de Shannon', 'med']],
+  [/^El segundo es la circularidad/, () => ['Circu<em>lar</em>', 'circularidad de recursos', 'med']],
+  [/^Y el tercero es el comercio/, () => ['Comer<em>cio</em>', 'comercio ecológico', 'med']],
+  [/^El principal hallazgo/, () => ['La arquitectura<br>como <em>red</em>', 'abastecimiento · residuos · comunidades · ecosistemas', 'med']],
+];
+const F = [];
+BLOQUES.forEach((b, i) => {
+  const t1 = i + 1 < BLOQUES.length ? BLOQUES[i + 1].t : FIN, tot = b.f.reduce((a, s) => a + s.length, 0);
+  let t = b.t, esc = b.sim || (b.par * 2 - 1);
+  for (const s of b.f) {
+    if (b.par) { if (/^(Sin embargo, )?con propuesta/i.test(s)) esc = b.par * 2; else if (/^sin propuesta/i.test(s)) esc = b.par * 2 - 1; }
+    let pm = null; for (const [re, fn] of PITCH) { const m = s.match(re); if (m) { pm = fn(m); break; } }
+    F.push({ t, s, sim: esc, pm, tit: b.par ? `Simulación ${b.par} · ${esc % 2 ? 'sin' : 'con'} propuesta` : (b.sim === 14 ? 'Conclusión' : 'Introducción') });
+    t += (t1 - b.t) * s.length / tot;
+  }
+});
+
+const audio = new Audio('guion_narrado.mp3'); audio.preload = 'auto';
+const fr = document.getElementById('sim'), pitch = document.getElementById('pitch'), sub = document.getElementById('sub'), btn = document.getElementById('ir');
+const SW = () => fr.contentWindow;
+let listo = false;
+/* el simulador está listo cuando expone KEN_ESCOGER; se quita su portada y su botón propio de guion */
+const esperar = setInterval(() => {
+  try {
+    const w = SW(), d = fr.contentDocument; if (!w || !w.KEN_ESCOGER || !w.KEN_SIMUI) return;
+    if (!d.getElementById('vid-css')) { const st = d.createElement('style'); st.id = 'vid-css'; st.textContent = '#gn-btn,#gn-sub{display:none!important}'; d.head.appendChild(st); }
+    clearInterval(esperar); listo = true; btn.disabled = false; btn.textContent = '▶  Comenzar';
+  } catch (e) { /* */ }
+}, 700);
+
+const corte = () => { const c = document.createElement('div'); c.className = 'corte'; pitch.appendChild(c); gsap.fromTo(c, { opacity: .85 }, { opacity: 0, duration: .3, ease: 'power2.out', onComplete: () => c.remove() }); };
+let megaTl = null;
+const mega = ([txt, l, cls = '']) => {
+  if (megaTl) megaTl.progress(1);
+  const w = document.createElement('div'); w.className = 'mega-w';
+  w.innerHTML = `<div class="mega ${cls}">${txt}</div>${l ? `<div class="mega-l">${l}</div>` : ''}`; pitch.appendChild(w);
+  const rojo = /rojo/.test(cls);
+  megaTl = gsap.timeline({ onComplete: () => w.remove() })
+    .fromTo(w, { opacity: 0 }, { opacity: 1, duration: .18 })
+    .fromTo(w.firstChild, { scale: 1.35, filter: 'blur(18px)' }, { scale: 1, filter: 'blur(0px)', duration: .45, ease: 'expo.out' }, 0)
+    .to(w, { opacity: 0, duration: .35 }, rojo ? 2.6 : 2.2);
+  if (rojo) gsap.fromTo('#sim', { x: 0 }, { x: () => (Math.random() - .5) * 26, duration: .05, repeat: 9, yoyo: true, ease: 'steps(1)', clearProps: 'x' });
+};
+let simAct = null, iAct = -1;
+const escoger = (id) => { if (id === simAct) return; simAct = id; try { SW().KEN_ESCOGER(id); } catch (e) { console.warn(e); } };
+const tic = () => {
+  const t = audio.currentTime; let i = 0; while (i + 1 < F.length && F[i + 1].t <= t) i++;
+  if (i !== iAct) { const salto = i !== iAct + 1; iAct = i; const f = F[i];
+    sub.innerHTML = `<b>${f.tit}</b>${f.s}<i></i>`; escoger(f.sim);
+    if (!salto) { corte(); if (f.pm) mega(f.pm); } }
+  const bar = sub.querySelector('i'); if (bar) bar.style.width = (100 * t / (audio.duration || FIN)) + '%';
+};
+audio.addEventListener('timeupdate', tic);
+audio.addEventListener('ended', () => setTimeout(() => { sub.style.display = 'none'; }, 3000));
+btn.onclick = () => {
+  if (!listo) return;
+  try { const d = fr.contentDocument; const i = d.getElementById('urbia-intro'); if (i) i.style.display = 'none'; const st = d.getElementById('urbia-start'); if (st) st.click(); const l = d.getElementById('loader'); if (l) l.classList.add('hidden'); } catch (e) { /* */ }
+  document.getElementById('inicio').remove(); sub.style.display = 'block';
+  audio.play(); mega(['Simulador <em>Kennedy</em>', 'consecuencias del modelo urbano-arquitectónico', 'med']);
+};
+addEventListener('keydown', (e) => {
+  if (document.getElementById('inicio')) return;
+  if (e.key === ' ') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+  else if (e.key === 'ArrowRight') audio.currentTime = F[Math.min(F.length - 1, iAct + 1)].t + .05;
+  else if (e.key === 'ArrowLeft') audio.currentTime = F[Math.max(0, iAct - 1)].t + .05;
+  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+window.__v = { audio, F };
+</script>
 </body>
 </html>
