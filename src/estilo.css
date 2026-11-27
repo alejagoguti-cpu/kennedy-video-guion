@@ -457,3 +457,15 @@ body.cine #atrib { opacity: .5; }
   .ed-centro { white-space: normal; width: 86vw; }
   .ed-portada { left: 6vw; right: 6vw; bottom: 16vh; }
 }
+
+
+/* ===== PITCH (kennedy-video-guion): cifras gigantes, apertura y cortes rápidos ===== */
+.mega-w { left: 0 !important; right: 0; top: 50% !important; transform: translateY(-50%); text-align: center; pointer-events: none; }
+.mega { font: 900 clamp(120px, 21vw, 400px)/.82 var(--f); letter-spacing: -.07em; color: var(--marfil); text-shadow: 0 0 80px rgba(199, 255, 39, .25); }
+.mega em { font-style: normal; color: var(--lima); }
+.mega.rojo { color: #ff4b3e; text-shadow: 0 0 90px rgba(255, 60, 40, .45); }
+.mega.med { font-size: clamp(80px, 12vw, 230px); }
+.mega-l { margin-top: 2vh; font: 600 clamp(14px, 1.5vw, 26px) var(--m); letter-spacing: .22em; text-transform: uppercase; color: #e6e8df; }
+.mega-l b { color: var(--lima); font-weight: 700; }
+.corte { position: fixed; inset: 0; z-index: 8; pointer-events: none; background: #f5f3eb; mix-blend-mode: overlay; opacity: 0; }
+@media (max-width: 700px) { .mega { font-size: clamp(64px, 24vw, 150px); } .mega.med { font-size: clamp(44px, 15vw, 90px); } }
