@@ -292,7 +292,12 @@ async function iniciar() {
   { const c = W.pot.centro, R = W.pot.radio; ESTACIONES.pot = { p: [c.x + R * 0.3, R * 1.45, c.z + R * 1.95], o: [c.x + R * 0.15, 0, c.z - R * 0.15], nom: 'Red del POT sobre Bogotá' }; }
   window.__k = { ir, sig, ant, BEATS, X, W };
   const desde = parseInt(location.hash.slice(1), 10);
-  const empezar = () => { document.getElementById('inicio').remove(); document.body.classList.add('presentando'); if (desde > 1) ir(desde - 1, false); else ir(0); };
+  /* GUION NARRADO: el audio manda; cada frase entra en su segundo (beat.s, src/guion.js). Clic o espacio = pausa/sigue */
+  const audio = new Audio(import.meta.env.BASE_URL + 'guion_narrado.mp3'); audio.preload = 'auto'; window.__k_audio = audio;
+  const sincronizar = () => { if (ocupado) return; const t = audio.currentTime; let n = 0; while (n + 1 < TOTAL && BEATS[n + 1].s <= t) n++; if (n === idx) return; if (n !== idx + 1) { UI.limpiarTodo(); ED.limpiar(); document.getElementById('capa').replaceChildren(); } ir(n, n === idx + 1); };
+  audio.addEventListener('timeupdate', sincronizar);
+  const pausa = () => { if (audio.paused) audio.play(); else audio.pause(); };
+  const empezar = () => { document.getElementById('inicio').remove(); document.body.classList.add('presentando', 'subs'); ir(0); audio.play().catch((e) => console.warn('audio:', e)); };
   document.getElementById('empezar').onclick = (e) => { e.stopPropagation(); empezar(); }; // el clic de Comenzar no cuenta como 'siguiente'
   if (new URLSearchParams(location.search).has('directo')) empezar();
   addEventListener('keydown', (e) => {
@@ -300,8 +305,9 @@ async function iniciar() {
     if (precalentando) return;
     if (document.getElementById('inicio')) { if (e.key === 'Enter' || e.key === ' ') empezar(); return; }
     const k = e.key;
-    if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(k)) { e.preventDefault(); sig(); }
-    else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(k)) { e.preventDefault(); ant(); }
+    if (k === ' ') { e.preventDefault(); pausa(); }
+    else if (['ArrowRight', 'PageDown', 'Enter', 'ArrowDown'].includes(k)) { e.preventDefault(); audio.currentTime = BEATS[Math.min(TOTAL - 1, idx + 1)].s + 0.05; }
+    else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(k)) { e.preventDefault(); audio.currentTime = BEATS[Math.max(0, idx - 1)].s + 0.05; }
     else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     else if (k === 't' || k === 'T') document.body.classList.toggle('subs');
     else if (k === 'a' || k === 'A') alternarAuto();
@@ -309,7 +315,7 @@ async function iniciar() {
     else if (k === 'Home') ir(0, false);
     else if (k === 'b' || k === 'B') document.getElementById('escena').style.opacity = document.getElementById('escena').style.opacity === '0' ? '' : '0';
   });
-  addEventListener('click', (e) => { if (!document.getElementById('inicio') && e.button === 0) sig(); });
+  addEventListener('click', (e) => { if (!document.getElementById('inicio') && e.button === 0) pausa(); });
   addEventListener('contextmenu', (e) => { e.preventDefault(); ant(); });
   canal.onmessage = (m) => { if (m.data.cmd === 'sig') sig(); if (m.data.cmd === 'ant') ant(); if (m.data.cmd === 'pedir' && idx >= 0) publicar(); if (m.data.cmd === 'ir') ir(m.data.n, false); };
 }
