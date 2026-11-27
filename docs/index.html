@@ -20,6 +20,9 @@ html, body { margin: 0; height: 100%; background: #07090b; color: var(--marfil);
 .mega.med { font-size: clamp(56px, 7.5vw, 150px); }
 .mega-l { margin-top: 2.2vh; font: 700 clamp(13px, 1.45vw, 26px) var(--m); letter-spacing: .22em; text-transform: uppercase; }
 .mega-l b { color: var(--lima); }
+.marca { position: absolute; border: 3px solid var(--lima); border-radius: 10px; box-shadow: 0 0 0 4px rgba(199,255,39,.18), 0 0 28px rgba(199,255,39,.55); pointer-events: none; }
+.marca::after { content: '◀'; position: absolute; right: -30px; top: 50%; transform: translateY(-50%); color: var(--lima); font: 900 22px var(--f); text-shadow: 0 0 12px rgba(0,0,0,.8); }
+.marca.izq::after { content: '▶'; right: auto; left: -30px; }
 .corte { position: absolute; top: 0; bottom: 0; left: 24vw; right: 21vw; background: var(--marfil); mix-blend-mode: overlay; opacity: 0; }
 #sub { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 6; width: min(820px, 50vw); padding: 12px 20px 15px; border-radius: 14px; background: rgba(8,10,13,.82); backdrop-filter: blur(10px); font: 500 clamp(15px, 1.35vw, 21px)/1.4 var(--f); text-align: center; display: none; overflow: hidden; }
 #sub b { display: block; font: 700 11px/1.2 var(--m); letter-spacing: .14em; text-transform: uppercase; color: var(--lima); margin-bottom: 6px; }
@@ -172,13 +175,55 @@ const mega = ([txt, l, cls = '']) => {
     .to(w, { opacity: 0, duration: .35 }, rojo ? 2.6 : 2.2);
   if (rojo) gsap.fromTo(w, { x: 0 }, { x: () => (Math.random() - .5) * 26, duration: .05, repeat: 9, yoyo: true, ease: 'steps(1)', clearProps: 'x' });
 };
+/* MARCAS: recuadro sobre la fila o gráfica real del simulador que se nombra en la frase */
+const AL = '#ALERTA';
+const MARCAS = [
+  [/ecocéntrico, que analiza/, ['Interacciones bióticas']],
+  [/^Mediante sus gráficas/, ['Kennedy sin propuesta', 'Kennedy con propuesta']],
+  [/^Los Game Over ocurren/, ['Game over · límites', 'Límite de abastecimiento', 'Déficit alimentario']],
+  [/sexto año por exceso de residuos/, ['Residuos sin recoger', AL]],
+  [/50 % la capacidad/, ['Límite de abastecimiento']],
+  [/no se alcanza ningún Game Over durante los quince años. La red/i, [AL, 'Déficit alimentario']],
+  [/68,6 %/, ['Abastecimiento del sector más afectado', AL]],
+  [/96,1 %/, ['Abastecimiento del sector más afectado', AL]],
+  [/año catorce por pérdida/, ['Humedales que funcionan', AL]],
+  [/22 % de saturación/, ['aturación', AL]],
+  [/20 % de los intentos/, ['Cruces que terminan en choque', AL]],
+  [/puente elevado de fauna/, ['Cruces que terminan en choque', 'Población de aves que cruza']],
+  [/conservar las especies/, ['Diversidad de aves', 'Interacciones bióticas']],
+  [/desplazamiento de hogares supera/, ['Superficie ecológica', 'Suelo productivo']],
+  [/compara los precios del suelo/, ['Superficie ecológica', 'Suelo productivo', 'Isla de calor']],
+  [/130,1 %/, ['Tráfico alrededor de Bavaria', AL]],
+  [/participación cae por debajo/, ['Tiempo máximo sin atender', 'sostenibilidad']],
+  [/Se comparan la participación/, ['Equidad del reparto', 'Recursos frente a la necesidad']],
+  [/^Con propuesta no se alcanza ningún Game Over durante los quince años.$/, [AL]],
+  [/Desde el ecocentrismo/, ['Interacciones bióticas']],
+];
+const buscar = (d, txt) => {
+  if (txt === AL) return d.getElementById('sp-alerta');
+  const low = txt.toLowerCase(); let mejor = null, ml = 1e9;
+  for (const e of d.querySelectorAll('div,li,span,h3,h4,button,p,label')) { const t = (e.textContent || ''); if (t.length > 160 || !t.toLowerCase().includes(low)) continue; const r = e.getBoundingClientRect(); if (r.width < 20 || r.height < 8 || r.bottom < 0 || r.top > innerHeight) continue; if (t.length < ml) { ml = t.length; mejor = e; } }
+  if (mejor) { let e = mejor; for (let k = 0; k < 3 && e.parentElement; k++) { const r = e.parentElement.getBoundingClientRect(); if (r.height > 90 || r.width > 420) break; e = e.parentElement; } return e; }
+  return null;
+};
+let marcasT = null;
+const marcar = (lista, dur) => {
+  pitch.querySelectorAll('.marca').forEach((m) => m.remove()); clearTimeout(marcasT); if (!lista) return;
+  const poner = () => { let d; try { d = fr.contentDocument; } catch (e) { return; } if (!d) return;
+    pitch.querySelectorAll('.marca').forEach((m) => m.remove());
+    lista.forEach((txt, k) => { const e = buscar(d, txt); if (!e) return; const r = e.getBoundingClientRect(); const m = document.createElement('div'); m.className = 'marca' + (r.left > innerWidth / 2 ? '' : ' izq');
+      Object.assign(m.style, { left: (r.left - 6) + 'px', top: (r.top - 5) + 'px', width: (r.width + 12) + 'px', height: (r.height + 10) + 'px' }); pitch.appendChild(m);
+      gsap.fromTo(m, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: .35, delay: .25 + k * .35, ease: 'back.out(2)' }); gsap.to(m, { boxShadow: '0 0 0 9px rgba(199,255,39,.05), 0 0 34px rgba(199,255,39,.8)', repeat: -1, yoyo: true, duration: .6, delay: .6 + k * .35 }); }); };
+  setTimeout(poner, 900); marcasT = setTimeout(() => pitch.querySelectorAll('.marca').forEach((m) => m.remove()), Math.max(2500, dur * 1000));
+};
 let simAct = null, iAct = -1;
 const escoger = (id) => { if (id === simAct || !listo) return; simAct = id; try { SW().KEN_ESCOGER(id); } catch (e) { console.warn(e); } };
 const tic = () => {
   const t = audio.currentTime; let i = 0; while (i + 1 < F.length && F[i + 1].t <= t) i++;
   if (i !== iAct) { const salto = i !== iAct + 1; iAct = i; const f = F[i];
     sub.innerHTML = `<b>${f.tit}</b>${f.s}<i></i>`; escoger(f.sim);
-    if (!salto) { corte(); if (f.pm) mega(f.pm); } }
+    if (!salto) { corte(); if (f.pm) mega(f.pm); }
+    let ml = null; for (const [re, l] of MARCAS) if (re.test(f.s)) { ml = l; break; } const dur = (F[i + 1] ? F[i + 1].t : FIN) - f.t; setTimeout(() => marcar(ml, dur - (f.pm ? 2.6 : 0)), f.pm ? 2600 : 0); }
   const bar = sub.querySelector('i'); if (bar) bar.style.width = (100 * t / (audio.duration || FIN)) + '%';
 };
 audio.addEventListener('timeupdate', tic);
