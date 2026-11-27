@@ -146,7 +146,7 @@ const audio = new Audio('guion_narrado.mp3'); audio.preload = 'auto';
 const fr = document.getElementById('sim'), pitch = document.getElementById('pitch'), sub = document.getElementById('sub'), btn = document.getElementById('ir');
 const SW = () => fr.contentWindow;
 let listo = false, empezado = false;
-const quitarPortada = () => { try { const d = fr.contentDocument; const i = d.getElementById('urbia-intro'); if (i) i.style.display = 'none'; const st = d.getElementById('urbia-start'); if (st) st.click(); const l = d.getElementById('loader'); if (l) l.classList.add('hidden'); } catch (e) { /* */ } };
+const quitarPortada = () => { try { const d = fr.contentDocument, w = SW(); const st = d.getElementById('urbia-start'); if (st) st.click(); const i = d.getElementById('urbia-intro'); if (i) i.remove(); const l = d.getElementById('loader'); if (l) l.classList.add('hidden'); if (w.KEN_RELOJ && !w.KEN_RELOJ.semanas && w.KEN_RELOJ.arrancar) w.KEN_RELOJ.arrancar(); } catch (e) { console.warn(e); } };
 /* el simulador está listo cuando expone KEN_ESCOGER; se quita su botón propio de guion (el tablero y los paneles quedan a la vista) */
 let esperar = null;
 const vigilar = () => { clearInterval(esperar); esperar = setInterval(() => {
